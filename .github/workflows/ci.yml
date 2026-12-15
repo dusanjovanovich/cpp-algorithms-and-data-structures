@@ -3,6 +3,10 @@ name: CI
 on:
   push:
   pull_request:
+  # macOS runs only when started by hand (Actions, Run workflow): GitHub's
+  # free macOS runners are often unavailable, and `make test` and
+  # `make sanitize` on a Mac do the same check
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,11 +26,6 @@ jobs:
             sanitize: true
           - name: Linux, Clang
             os: ubuntu-latest
-            cxx: clang++
-            preset: default
-            sanitize: true
-          - name: macOS, Clang
-            os: macos-latest
             cxx: clang++
             preset: default
             sanitize: true
@@ -70,3 +69,25 @@ jobs:
         run: python3 scripts/check_links.py
       - name: Usage snippets compile
         run: python3 scripts/check_snippets.py
+
+  macos:
+    name: macOS, Clang
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    env:
+      CXX: clang++
+    steps:
+      # actions/checkout v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Configure
+        run: cmake --preset default
+      - name: Build
+        run: cmake --build --preset default --parallel
+      - name: Test
+        run: ctest --preset default
+      - name: Configure with sanitizers
+        run: cmake --preset debug-sanitize
+      - name: Build with sanitizers
+        run: cmake --build --preset debug-sanitize --parallel
+      - name: Test with sanitizers
+        run: ctest --preset debug-sanitize

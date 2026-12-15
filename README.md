@@ -112,7 +112,7 @@ The programs are then in `build\msvc\bin\Release\`.
 
 ### Continuous integration
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds and tests on Linux (GCC and Clang), macOS (Clang) and Windows (MSVC), and repeats the Linux and macOS runs under the sanitizers. A docs job runs [`scripts/check_links.py`](scripts/check_links.py) (every relative link and anchor in the Markdown resolves) and [`scripts/check_snippets.py`](scripts/check_snippets.py) (the usage snippets compile); both run locally too.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds and tests on Linux (GCC and Clang) and Windows (MSVC) on every push, and repeats the Linux runs under the sanitizers. macOS (Clang, with the sanitizers too) runs only when the workflow is started by hand, because GitHub's free macOS runners are often unavailable; on a Mac, `make test` and `make sanitize` are the same check. A docs job runs [`scripts/check_links.py`](scripts/check_links.py) (every relative link and anchor in the Markdown resolves) and [`scripts/check_snippets.py`](scripts/check_snippets.py) (the usage snippets compile); both run locally too.
 
 ## Layout
 
