@@ -151,6 +151,6 @@ static int nodeCompare(const void* a, const void* b) {
 		return 1;
 	else if (elem1->probability > elem2->probability)
 		return -1;
-	else
-		return 0;
+	else	// jednake verovatnoce: po karakteru, jer qsort nije stabilan (redosled bi zavisio od kompajlera)
+		return (unsigned char)elem1->character - (unsigned char)elem2->character;
 }
