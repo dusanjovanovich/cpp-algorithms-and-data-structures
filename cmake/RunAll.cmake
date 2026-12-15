@@ -1,0 +1,16 @@
+# Runs every program in PROGRAMS (a ;-list) and fails if any of them fails.
+# cmake -DPROGRAMS="a;b" -P RunAll.cmake
+set(failed)
+foreach(program IN LISTS PROGRAMS)
+	get_filename_component(name ${program} NAME)
+	execute_process(COMMAND ${program} RESULT_VARIABLE result)
+	if(result EQUAL 0)
+		message(STATUS "passed: ${name}")
+	else()
+		message(STATUS "FAILED: ${name} (${result})")
+		list(APPEND failed ${name})
+	endif()
+endforeach()
+if(failed)
+	message(FATAL_ERROR "Not done yet: ${failed}")
+endif()

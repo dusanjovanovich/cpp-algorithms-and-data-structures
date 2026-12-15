@@ -1,0 +1,36 @@
+# --- build output ---
+build/
+out/
+CMakeUserPresets.json
+*.o
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.log
+
+# --- Visual Studio (Open Folder with CMake) ---
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+*.swo
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+.env
+.env.*
+!.env.sample
+!.env.example

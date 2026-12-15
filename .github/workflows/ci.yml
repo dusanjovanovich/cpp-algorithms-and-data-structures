@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux, GCC
+            os: ubuntu-latest
+            cxx: g++
+            preset: default
+            sanitize: true
+          - name: Linux, Clang
+            os: ubuntu-latest
+            cxx: clang++
+            preset: default
+            sanitize: true
+          - name: macOS, Clang
+            os: macos-latest
+            cxx: clang++
+            preset: default
+            sanitize: true
+          - name: Windows, MSVC
+            os: windows-latest
+            cxx: ""
+            preset: msvc
+            sanitize: false
+    steps:
+      # actions/checkout v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Pick the compiler
+        if: matrix.cxx != ''
+        run: echo "CXX=${{ matrix.cxx }}" >> "$GITHUB_ENV"
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }}
+
+      - name: Configure with sanitizers
+        if: matrix.sanitize
+        run: cmake --preset debug-sanitize
+      - name: Build with sanitizers
+        if: matrix.sanitize
+        run: cmake --build --preset debug-sanitize --parallel
+      - name: Test with sanitizers
+        if: matrix.sanitize
+        run: ctest --preset debug-sanitize
+
+  docs:
+    name: Docs
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Relative links and anchors
+        run: python3 scripts/check_links.py
+      - name: Usage snippets compile
+        run: python3 scripts/check_snippets.py
